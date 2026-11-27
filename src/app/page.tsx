@@ -144,7 +144,7 @@ export default function Home() {
     <div className="flex h-dvh overflow-hidden bg-[var(--bg)]">
       <IntroSplash />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 shrink-0 items-center gap-4 border-b border-[var(--line)] bg-[var(--bg)] px-4 sm:px-6">
+        <header className="flex h-16 shrink-0 items-center gap-4 bg-[var(--bg)] px-4 sm:px-6">
           <a href="#top" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-[var(--r-sm)] focus:bg-[var(--surface)] focus:px-3 focus:py-2">
             Skip to the conversation
           </a>

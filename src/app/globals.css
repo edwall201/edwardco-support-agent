@@ -379,11 +379,12 @@ html[data-intro="play"] main .enter-dock {
   animation-delay: 520ms;
 }
 
-/* ── Intro: "Welcome to Edward.co", then the name flies onto the header logo ── */
+/* ── Intro: the logo full screen, then it slides out left while the header logo slides in from the right ── */
 .intro {
   display: none;
 }
-html[data-intro="play"] .intro {
+html[data-intro="play"] .intro,
+html[data-intro="leaving"] .intro {
   position: fixed;
   inset: 0;
   z-index: 100;
@@ -406,6 +407,30 @@ html[data-intro="play"] #brand-logo {
 }
 .intro.is-leaving .intro__bg {
   opacity: 0;
+}
+/* exit: accelerate off the left edge, fading in the last stretch */
+.intro__logo {
+  transition:
+    transform 800ms cubic-bezier(0.7, 0, 0.84, 0),
+    opacity 420ms linear 380ms;
+}
+.intro.is-leaving .intro__logo {
+  transform: translateX(-100vw);
+  opacity: 0;
+}
+/* the header logo enters from the right as the big one leaves (beats the play-state opacity: 0) */
+#brand-logo.logo--enter {
+  animation: logo-enter 760ms cubic-bezier(0.16, 1, 0.3, 1) 260ms both;
+}
+@keyframes logo-enter {
+  from {
+    transform: translateX(min(36vw, 280px));
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
 }
 
 /* ── Logo (three bars + wordmark); every size in em so intro and header scale 1:1 ── */

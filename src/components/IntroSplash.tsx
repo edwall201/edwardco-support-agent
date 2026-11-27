@@ -5,8 +5,8 @@ import { Logo } from "./Logo";
 
 /**
  * Once-a-visit intro: the Edward.co logo, full screen. The three bars draw in,
- * the wordmark rises, it holds, then the whole logo shrinks and flies (FLIP:
- * measured translate + scale) onto the header logo while the backdrop fades.
+ * the wordmark rises, it holds, then it slides off to the left while the
+ * backdrop fades and the header logo slides in from the right.
  *
  * Whether it plays is decided before first paint by the inline script in
  * layout.tsx (<html data-intro="play|skip">): without script, after the first
@@ -16,7 +16,6 @@ import { Logo } from "./Logo";
 export function IntroSplash() {
   const [gone, setGone] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  const logo = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -35,25 +34,19 @@ export function IntroSplash() {
       setGone(true);
     };
 
-    const fly = () => {
+    const leave = () => {
       const target = document.getElementById("brand-logo");
-      const w = logo.current?.firstElementChild as HTMLElement | null;
-      if (!target || !w || !root.current) return finish();
-      // Pin the logo where it stands (fixed, out of the flow) so nothing that
-      // moves afterwards can shift its start point; fly it on the next frame.
-      const a = w.getBoundingClientRect();
-      Object.assign(w.style, { position: "fixed", left: `${a.left}px`, top: `${a.top}px`, margin: "0", transformOrigin: "0 0" });
-      requestAnimationFrame(() => {
-        const b = target.getBoundingClientRect();
-        const scale = b.height / a.height;
-        w.style.transition = "transform 1000ms cubic-bezier(.65,0,.35,1)";
-        w.style.transform = `translate(${b.left - a.left}px, ${b.top - a.top}px) scale(${scale})`;
-        root.current?.classList.add("is-leaving");
-      });
-      timers.push(window.setTimeout(finish, 1080));
+      if (!target || !root.current) return finish();
+      // big logo slides out to the left (CSS), header logo slides in from the right
+      root.current.classList.add("is-leaving");
+      target.classList.add("logo--enter");
+      // the page's own entrance starts 0.5s into the exit
+      timers.push(window.setTimeout(() => (html.dataset.intro = "leaving"), 500));
+      target.addEventListener("animationend", () => target.classList.remove("logo--enter"), { once: true });
+      timers.push(window.setTimeout(finish, 1050));
     };
 
-    timers.push(window.setTimeout(fly, 1650));
+    timers.push(window.setTimeout(leave, 1650));
     const skip = () => finish();
     const el = root.current;
     window.addEventListener("keydown", skip);
@@ -69,7 +62,7 @@ export function IntroSplash() {
   return (
     <div ref={root} className="intro" aria-hidden="true">
       <div className="intro__bg" />
-      <div ref={logo} className="intro__logo">
+      <div className="intro__logo">
         <Logo animated />
       </div>
     </div>
