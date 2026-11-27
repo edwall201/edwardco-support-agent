@@ -10,7 +10,7 @@ Nova is a full-stack client support agent for **Edward.co**, a technology consul
 |---|---|
 | Frontend | Next.js 16 (App Router), React 19, Tailwind v4 |
 | Backend | Next.js Route Handlers (Node runtime), deployed on Vercel |
-| LLM | OpenAI `gpt-4.1-mini` (agent) → `gpt-4o-mini` (fallback), `gpt-4.1-nano` (guard + verifier) |
+| LLM | OpenAI `gpt-4.1-mini` (agent) → `gpt-4o-mini` (fallback), `gpt-4o-mini` (guard + verifier) |
 | Voice | OpenAI Realtime (`gpt-realtime-mini`) via WebRTC, semantic VAD, `gpt-4o-mini-transcribe` |
 | RAG | `text-embedding-3-small` → Supabase **pgvector** (HNSW, cosine), with a bundled local index as fallback |
 | Orchestration | Custom state machine (no framework), see [`src/lib/agent/loop.ts`](src/lib/agent/loop.ts) |
@@ -92,7 +92,7 @@ The result is 53 chunks of roughly 30–110 words each. Run `npm run ingest -- -
 
 ### Confidence and escalation (three layers)
 1. **Retrieval threshold.** Chunks below `RAG_MIN_SCORE` (0.38 cosine) are dropped. The top score maps to a confidence band: `high ≥ 0.50`, then `medium`, then `low` (nothing above the floor). The tool result carries explicit guidance. On `low`, the model is told not to answer from general knowledge and to clarify or escalate.
-2. **Input guardrail.** `gpt-4.1-nano`, plus a regex pre-filter for obvious prompt injection, classifies each message as support, smalltalk, out_of_scope, prompt_injection or abusive, and flags when the customer wants a human. Out-of-scope messages get a polite canned reply and never enter the tool loop.
+2. **Input guardrail.** `gpt-4o-mini`, plus a regex pre-filter for obvious prompt injection, classifies each message as support, smalltalk, out_of_scope, prompt_injection or abusive, and flags when the customer wants a human. Out-of-scope messages get a polite canned reply and never enter the tool loop.
 3. **Secondary verification.** After the answer streams, a separate verifier model checks every factual claim against the evidence actually retrieved in this turn (policy chunks plus tool results). If it finds unsupported claims, the UI marks the answer *unverified*, appends a disclaimer, and **automatically opens an escalation ticket**. Passing answers get a "grounded" badge.
 
 The guard and verifier both **fail open** if they are unavailable, and the trace shows it. Blocking every message during a guard-model outage would be a worse experience, and the tool-level rules still apply.
@@ -154,7 +154,7 @@ Costs use list prices in [`src/lib/pricing.ts`](src/lib/pricing.ts) and are **es
 | Section-based chunking | Precise citations, high similarity on rule-shaped questions | Depends on well-authored docs. Messy corpora need recursive splitting, hybrid BM25, and a reranker. |
 | pgvector (Supabase) | One managed service for vectors *and* memory, SQL tier filters | At millions of chunks I'd consider a dedicated vector DB with payload indexes, or partitioning. |
 | Fail-open guard and verifier | Availability during a guard-model outage | Brief window of weaker protection. Mitigated by hard rules in the tools. |
-| Small models (4.1-mini / nano) | About $0.001–0.004 per chat turn, low latency | Weaker multi-hop reasoning. Swap `CHAT_MODEL` via env. |
+| Small models (4.1-mini / 4o-mini) | About $0.001–0.004 per chat turn, low latency | Weaker multi-hop reasoning. Swap `CHAT_MODEL` via env. |
 
 **Not in scope (yet):** auth and multi-tenant isolation, PII redaction in stored transcripts, an eval harness (golden Q&A for retrieval recall and answer groundedness), and a persistent trace store such as OpenTelemetry or Langfuse.
 
@@ -192,7 +192,7 @@ Import the repo, set `OPENAI_API_KEY`, `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE
 | Resilience | ⚡ LLM "Outage" or tool "Down" | retries → fallback → honest message + ticket |
 | Voice continuity | Verify in chat, switch to **Voice**, ask "how many hours do I have left?" | memory carries over, live captions, barge-in |
 
-Demo accounts: `alice@example.com/1234` (Advisory block), `bob@contoso.com/5678` (Managed Services), `frank@example.net/2580` (Retainer), `carol@globex.com/2468` (Enterprise), `erin@initech.com/9999` (suspended retainer), `dan@example.org/1357` (prospect).
+Demo accounts: `alice@example.com/1234` (Advisory block), `bob@contoso.com/5678` (Managed Services), `frank@example.net/2580` (Retainer), `carol@globex.com/2468` (Enterprise), `erin@initech.com/9999` (suspended retainer), `dan@example.org/1357` (prospect), `leowei@gmail.com/1234` (Retainer 40).
 
 ---
 

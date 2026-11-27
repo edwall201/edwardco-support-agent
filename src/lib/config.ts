@@ -11,7 +11,7 @@ export const config = {
   chatModel: process.env.CHAT_MODEL ?? "gpt-4.1-mini",
   fallbackModel: process.env.FALLBACK_MODEL ?? "gpt-4o-mini",
   // Small, fast model for the input guardrail and the grounding verifier.
-  guardModel: process.env.GUARD_MODEL ?? "gpt-4.1-nano",
+  guardModel: process.env.GUARD_MODEL ?? "gpt-4o-mini",
   embeddingModel: process.env.EMBEDDING_MODEL ?? "text-embedding-3-small",
   embeddingDims: 1536,
 
@@ -32,7 +32,8 @@ export const config = {
 
   historyWindow: num(process.env.HISTORY_WINDOW, 16),
 
-  supabaseUrl: process.env.SUPABASE_URL ?? "",
+  // accept the REST endpoint too (…supabase.co/rest/v1/): the SDK wants the project root
+  supabaseUrl: (process.env.SUPABASE_URL ?? "").trim().replace(/\/rest\/v1\/?$/, "").replace(/\/+$/, ""),
   supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
 };
 

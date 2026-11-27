@@ -168,6 +168,28 @@ export const CLIENTS: Client[] = [
     },
     contract: { type: "month_to_month", status: "active", startDate: daysAgo(210), monthlyValue: 3400 },
   },
+  {
+    id: "cli_leo0007",
+    name: "Leo Wei",
+    company: "Wei Ventures",
+    email: "leowei@gmail.com",
+    pin: "1234",
+    engagement: {
+      tier: "retainer",
+      plan: "Retainer 40",
+      billing: "monthly",
+      status: "active",
+      lastInvoiceDate: daysAgo(10),
+      lastInvoiceAmount: 6400,
+      hourlyRate: 160,
+      monthlyHours: 40,
+      monthlyFee: 6400,
+      renewalDate: daysAhead(21),
+      refundsLast12mo: 0,
+      ssoEnforced: false,
+    },
+    contract: { type: "month_to_month", status: "active", startDate: daysAgo(95), monthlyValue: 6400 },
+  },
 ];
 
 export const findByEmail = (email: string) => CLIENTS.find((c) => c.email.toLowerCase() === email.trim().toLowerCase());

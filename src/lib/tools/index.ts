@@ -216,7 +216,7 @@ async function impl(name: string, args: Record<string, unknown>, ctx: ToolCtx): 
         results: r.chunks.map((c) => ({ source: c.id, title: `${c.title} > ${c.section}`, score: c.score, text: c.content })),
         guidance:
           r.confidence === "low"
-            ? "NO sufficiently relevant policy found. Do NOT answer from general knowledge: ask a clarifying question or escalate_to_human."
+            ? "NO sufficiently relevant policy found. Do NOT answer from general knowledge. If the question was vague, you may search once more with a clearer query; otherwise call escalate_to_human and tell the client no policy covers it, giving the ticket ID."
             : r.confidence === "medium"
               ? "Partially relevant matches. Answer only what the text explicitly supports; otherwise escalate."
               : "Answer strictly from these results and cite [source] ids.",

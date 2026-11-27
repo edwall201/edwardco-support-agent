@@ -72,6 +72,10 @@ export async function runChatTurn({ session, userText, chaos = {}, emit, signal 
   emit({ type: "turn_start", turnId });
   const evidence: string[] = [];
   let escalated = false;
+  // retrieval confidence across this turn: low-only retrieval escalates in code, not by model choice
+  let retrievalLowTop: number | null = null;
+  let retrievalCovered = false;
+  let openThink: Step | null = null; // a reasoning step still spinning, closed as failed if the LLM gives up
 
   try {
     // ── GUARD ────────────────────────────────────────────────────────────
@@ -105,6 +109,8 @@ export async function runChatTurn({ session, userText, chaos = {}, emit, signal 
     for (let i = 0; i < config.maxAgentSteps && !finished; i++) {
       const t0 = Date.now();
       const think = step({ kind: "think", label: i === 0 ? "Understanding your request" : "Reasoning over results", status: "running" });
+      openThink = think;
+      let servingModel = config.chatModel;
       const res = await complete({
         label: `agent-step-${i + 1}`,
         tracer,
@@ -113,14 +119,18 @@ export async function runChatTurn({ session, userText, chaos = {}, emit, signal 
         messages,
         tools: chatTools(),
         onToken: say,
-        onRetry: ({ attempt, error, nextModel, delayMs }) =>
+        onRetry: ({ attempt, error, nextModel, delayMs }) => {
+          const switching = nextModel !== servingModel;
+          servingModel = nextModel;
           step({
             kind: "fallback",
-            label: nextModel !== config.chatModel && attempt >= config.llmRetries ? `LLM ${error.kind} — falling back to ${nextModel}` : `LLM ${error.kind} — retrying (#${attempt + 1})`,
+            label: switching ? `LLM ${error.kind} — falling back to ${nextModel}` : `LLM ${error.kind} — retrying ${nextModel} (#${attempt + 1})`,
             status: "warning",
             detail: `${error.message}; backing off ${Math.round(delayMs)}ms`,
-          }),
+          });
+        },
       });
+      openThink = null;
       step({
         id: think.id,
         kind: "think",
@@ -185,8 +195,12 @@ export async function runChatTurn({ session, userText, chaos = {}, emit, signal 
           args: redacted,
           result: out.result,
           durationMs: out.durationMs,
-          detail: out.attempts > 1 ? `succeeded after ${out.attempts} attempts` : undefined,
+          detail: out.attempts > 1 ? `${out.ok ? "succeeded" : "failed"} after ${out.attempts} attempts` : undefined,
         });
+        if (call.name === "search_policies" && out.ok) {
+          if (out.result.confidence === "low") retrievalLowTop = Math.max(retrievalLowTop ?? 0, Number(out.result.top_score ?? 0));
+          else retrievalCovered = true;
+        }
         if (call.name === "escalate_to_human" && out.ok) {
           escalated = true;
           emit({ type: "escalation", ticketId: String(out.result.ticket_id), reason: String((args as { reason?: string }).reason ?? "") });
@@ -202,6 +216,15 @@ export async function runChatTurn({ session, userText, chaos = {}, emit, signal 
     if (!finished) {
       step({ kind: "fallback", label: "Step budget exhausted — escalating", status: "warning" });
       await autoEscalate("Agent exceeded step budget without resolving", "high");
+    }
+
+    // ── LOW CONFIDENCE → ESCALATE ────────────────────────────────────────
+    // Every policy search this turn came back below the threshold: the answer can't be
+    // grounded, so a person takes it, whatever the model chose to say.
+    if (retrievalLowTop !== null && !retrievalCovered && !escalated) {
+      const ticket = await autoEscalate(`No policy above the confidence threshold (top score ${retrievalLowTop.toFixed(2)}) for: "${userText.slice(0, 200)}"`, "normal");
+      if (ticket)
+        await sayAll(`\n\nI couldn't find an Edward.co policy that covers this, so I've passed it to a specialist (ticket **${ticket}**). They'll reply with a definite answer, and you won't need to repeat yourself.`);
     }
 
     // ── VERIFY ───────────────────────────────────────────────────────────
@@ -232,8 +255,9 @@ export async function runChatTurn({ session, userText, chaos = {}, emit, signal 
   } catch (e) {
     // ── FALLBACK ─────────────────────────────────────────────────────────
     const err = e instanceof LlmError ? e : new LlmError((e as Error).message, "upstream", false);
+    if (openThink) step({ id: openThink.id, kind: "think", label: err.kind === "aborted" ? "Stopped" : "Couldn't reach the AI model", status: err.kind === "aborted" ? "done" : "error" });
     if (err.kind === "aborted") return await finish(true);
-    step({ kind: "fallback", label: `Upstream ${err.kind} — graceful fallback`, status: "error", detail: err.message });
+    step({ kind: "fallback", label: `${err.kind === "upstream" ? "AI service outage" : `AI service ${err.kind.replace("_", " ")}`} — graceful fallback`, status: "error", detail: err.message });
     if (err.kind === "config") {
       emit({ type: "error", message: "The AI service isn't configured (missing or invalid API key).", kind: err.kind, retryable: false });
       return await finish();

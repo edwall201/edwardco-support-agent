@@ -52,7 +52,7 @@ async function main() {
   );
   console.log("Wrote data/index.json");
 
-  const url = process.env.SUPABASE_URL;
+  const url = (process.env.SUPABASE_URL ?? "").trim().replace(/\/rest\/v1\/?$/, "").replace(/\/+$/, "");
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) {
     console.log("Supabase not configured — skipped pgvector upsert (local index will be used).");
