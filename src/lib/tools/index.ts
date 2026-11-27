@@ -248,22 +248,34 @@ async function executeAction(args: Record<string, unknown>, s: SessionState): Pr
   if (!s.subscriptionChecked || !s.contractChecked)
     return fail("PRECONDITION_FAILED", "Call get_subscription and get_contract_status before executing actions.");
   const action = String(args.action);
-  const confirmed = args.confirmed_by_user === true;
+  // Two-phase commit, enforced here rather than trusted to the model: a confirmed call only
+  // executes if this exact action was previewed to this client in the last 30 minutes.
+  const p = s.pendingPreview;
+  const previewed = !!p && p.action === action && p.customerId === c.id && Date.now() - p.ts < 30 * 60_000;
+  const skippedPreview = args.confirmed_by_user === true && !previewed;
+  const confirmed = args.confirmed_by_user === true && previewed;
   const e = c.engagement;
 
   const blocked = (message: string, next?: string) => fail("ACTION_NOT_ALLOWED", message, next ? { next_step: next } : {});
-  const preview = (summary: string, details: Record<string, unknown> = {}) => ({
-    status: "needs_confirmation",
-    action,
-    summary,
-    ...details,
-    instruction: "Explain this to the client and ask for an explicit yes before calling again with confirmed_by_user=true.",
-  });
+  const preview = (summary: string, details: Record<string, unknown> = {}) => {
+    s.pendingPreview = { action, customerId: c.id, ts: Date.now() };
+    return {
+      status: "needs_confirmation",
+      action,
+      summary,
+      ...details,
+      ...(skippedPreview ? { note: "Not executed: the client has not seen this preview yet. Show it first." } : {}),
+      instruction: "Explain this to the client and ask for an explicit yes before calling again with confirmed_by_user=true.",
+    };
+  };
   const done = (summary: string, details: Record<string, unknown> = {}) => {
     const id = `ACT-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
     s.actions.push({ id, action, ts: Date.now() });
+    s.pendingPreview = undefined; // one confirmation, one execution
     return { status: "completed", confirmation_id: id, action, summary, ...details };
   };
+  if (s.actions.some((a) => a.action === action) && action !== "reset_2fa")
+    return blocked(`${action} was already completed in this session (${s.actions.find((a) => a.action === action)!.id}).`, "Do not repeat it; share the earlier confirmation ID.");
 
   if (e.status !== "active" && action !== "reset_2fa")
     return blocked(`The engagement is ${e.status}; account changes are blocked until the outstanding balance is paid.`, "Direct the client to Client portal → Billing → Invoices.");
@@ -309,10 +321,11 @@ async function executeAction(args: Record<string, unknown>, s: SessionState): Pr
     }
     case "apply_service_credit": {
       if (!["managed", "enterprise"].includes(e.tier)) return blocked(`${e.plan} is consulting time and has no availability SLA or service credits.`);
-      const inc = String(args.incident_id ?? "").toUpperCase();
-      if (inc !== "INC-2291") return blocked(`Incident ${inc || "(none)"} is not an SLA-qualifying incident in the log.`, "Ask for the incident ID or escalate.");
+      // INC-2291 is the only SLA-qualifying incident this period, so it is the default; the preview names it for the client to confirm
+      const inc = String(args.incident_id || "INC-2291").toUpperCase();
+      if (inc !== "INC-2291") return blocked(`Incident ${inc} is not an SLA-qualifying incident in the log. The only qualifying incident this period is INC-2291 (Nov 18, monitoring and alerting outage, US-East).`, "Check with the client whether they mean INC-2291, or escalate.");
       const credit = Math.round(e.monthlyFee * 0.1);
-      if (!confirmed) return preview(`Apply a 10% service credit (${usd(credit)}) for INC-2291 to the next invoice.`, { credit_usd: credit });
+      if (!confirmed) return preview(`Apply a 10% service credit (${usd(credit)}) for INC-2291 (Nov 18, 3h10m monitoring and alerting outage in US-East) to the next invoice.`, { credit_usd: credit, incident_id: inc });
       return done(`Service credit of ${usd(credit)} applied to the next invoice.`, { credit_usd: credit, incident_id: inc });
     }
     case "reset_2fa": {

@@ -77,6 +77,8 @@ export interface SessionState {
   failedVerifications: number;
   actions: { id: string; action: string; ts: number }[];
   escalations: { ticketId: string; reason: string; ts: number }[];
+  /** Last action preview shown to the client; a confirmed execute must match it (enforced in code). */
+  pendingPreview?: { action: string; customerId: string; ts: number };
 }
 
 export type PublicSessionState = Pick<

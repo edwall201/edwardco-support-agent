@@ -105,6 +105,7 @@ export async function runChatTurn({ session, userText, chaos = {}, emit, signal 
       messages.push({ role: "system", content: "The client asked to speak to a person. Call escalate_to_human now (summarise the conversation), then share the ticket ID." });
 
     let finished = false;
+    let nudged = false;
     const seenCalls = new Set<string>();
     for (let i = 0; i < config.maxAgentSteps && !finished; i++) {
       const t0 = Date.now();
@@ -141,6 +142,12 @@ export async function runChatTurn({ session, userText, chaos = {}, emit, signal 
       });
 
       if (!res.toolCalls.length) {
+        // an empty completion (no text, no tool call) happens occasionally: nudge once rather than reply with nothing
+        if (!res.content.trim() && !answer.trim() && !nudged) {
+          nudged = true;
+          messages.push({ role: "system", content: "You returned an empty reply. Reply to the client now, using the tool results above." });
+          continue;
+        }
         finished = true;
         break;
       }
@@ -217,6 +224,8 @@ export async function runChatTurn({ session, userText, chaos = {}, emit, signal 
       step({ kind: "fallback", label: "Step budget exhausted — escalating", status: "warning" });
       await autoEscalate("Agent exceeded step budget without resolving", "high");
     }
+
+    if (finished && !answer.trim()) await sayAll("Sorry, I didn't manage to put an answer together. Could you say that again?");
 
     // ── LOW CONFIDENCE → ESCALATE ────────────────────────────────────────
     // Every policy search this turn came back below the threshold: the answer can't be
