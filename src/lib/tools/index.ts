@@ -125,6 +125,12 @@ const fail = (code: string, message: string, extra: Record<string, unknown> = {}
 const jitter = (min: number, max: number) => new Promise((r) => setTimeout(r, min + Math.random() * (max - min)));
 const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 
+// The model tends to quote fees from policy text and ask "shall I proceed?" without calling the
+// preview, so the client's "yes" then hits the code-level gate and has to be asked again.
+// Steering it at the point where it has all the facts makes the preview the natural next call.
+const ACTION_HINT =
+  "Only if the client explicitly asked you to DO something (issue a refund, cancel, turn off auto-renew, apply an SLA credit, reset 2FA): once you have the relevant policy, call execute_action with confirmed_by_user=false IN THIS SAME TURN, before replying, and quote the exact figures from that preview; never calculate fees, refund amounts or effective dates yourself. If they only asked a question (what is the policy, how many hours, am I eligible), just answer it and do not call execute_action.";
+
 const RESPONSE_TIME: Record<string, string> = {
   prospect: "within 2 business days",
   advisory: "within 1 business day",
@@ -183,7 +189,9 @@ async function impl(name: string, args: Record<string, unknown>, ctx: ToolCtx): 
               expires_on: e.prepaidHours.expiresOn,
             }
           : null,
-        monthly_hours: e.monthlyHours ?? null,
+        monthly_hours: e.monthlyHours
+          ? { included: e.monthlyHours, used_this_period: e.monthlyHoursUsed ?? 0, remaining_this_period: e.monthlyHours - (e.monthlyHoursUsed ?? 0) }
+          : null,
         monthly_fee_usd: e.monthlyFee || null,
         renewal_date: e.renewalDate,
         refunds_last_12_months: e.refundsLast12mo,
@@ -204,6 +212,7 @@ async function impl(name: string, args: Record<string, unknown>, ctx: ToolCtx): 
         months_remaining: monthsUntil(c.contract.endDate),
         monthly_value_usd: c.contract.monthlyValue ?? null,
         engagement_lead: c.contract.engagementLead ?? null,
+        next_step: ACTION_HINT,
       };
     }
     case "search_policies": {
@@ -220,6 +229,7 @@ async function impl(name: string, args: Record<string, unknown>, ctx: ToolCtx): 
             : r.confidence === "medium"
               ? "Partially relevant matches. Answer only what the text explicitly supports; otherwise escalate."
               : "Answer strictly from these results and cite [source] ids.",
+        ...(s.subscriptionChecked && s.contractChecked && !s.pendingPreview ? { next_step: ACTION_HINT } : {}),
         _meta: { backend: r.backend, embedding_tokens: r.embeddingTokens, dropped_below_threshold: r.droppedBelowThreshold },
       };
     }

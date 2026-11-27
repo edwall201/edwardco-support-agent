@@ -4,7 +4,7 @@ Nova is a full-stack client support agent for **Edward.co**, a technology consul
 
 > The policies in `data/policies` and the client accounts in `src/lib/tools/mockdb.ts` are **demo data** written for this prototype, not Edward.co's real terms. Swap in the real documents and re-run `npm run ingest`. Each step streams to the UI as it runs. An observability drawer shows the prompt trace, latency, token counts and estimated cost for every turn.
 
-> **Live demo:** `<your-vercel-url>` · **Loom:** `<your-loom-url>`
+> **Live demo:** [edwardco-support-agent.vercel.app](https://edwardco-support-agent.vercel.app) · **Loom:** `<your-loom-url>`
 
 | | |
 |---|---|
@@ -192,7 +192,7 @@ Import the repo, set `OPENAI_API_KEY`, `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE
 | Resilience | ⚡ LLM "Outage" or tool "Down" | retries → fallback → honest message + ticket |
 | Voice continuity | Verify in chat, switch to **Voice**, ask "how many hours do I have left?" | memory carries over, live captions, barge-in |
 
-Demo accounts: `alice@example.com/1234` (Advisory block), `bob@contoso.com/5678` (Managed Services), `frank@example.net/2580` (Retainer), `carol@globex.com/2468` (Enterprise), `erin@initech.com/9999` (suspended retainer), `dan@example.org/1357` (prospect), `leowei@gmail.com/1234` (Retainer 40).
+Demo accounts: `alice@example.com/1234` (Advisory block), `bob@contoso.com/5678` (Managed Services), `frank@example.net/2580` (Retainer), `carol@globex.com/2468` (Enterprise), `erin@initech.com/9999` (suspended retainer), `dan@example.org/1357` (prospect), `leo@weiventures.example/1234` (Retainer 40).
 
 ---
 

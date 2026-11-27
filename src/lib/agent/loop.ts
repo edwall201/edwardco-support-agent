@@ -114,6 +114,7 @@ export async function runChatTurn({ session, userText, chaos = {}, emit, signal 
       let servingModel = config.chatModel;
       const res = await complete({
         label: `agent-step-${i + 1}`,
+        temperature: 0.2, // support answers should be repeatable; tool choice must not depend on sampling luck
         tracer,
         signal,
         chaos: budget,
@@ -263,7 +264,7 @@ export async function runChatTurn({ session, userText, chaos = {}, emit, signal 
     return await finish();
   } catch (e) {
     // ── FALLBACK ─────────────────────────────────────────────────────────
-    const err = e instanceof LlmError ? e : new LlmError((e as Error).message, "upstream", false);
+    const err = e instanceof LlmError ? e : new LlmError((e as Error).message, "internal", false);
     if (openThink) step({ id: openThink.id, kind: "think", label: err.kind === "aborted" ? "Stopped" : "Couldn't reach the AI model", status: err.kind === "aborted" ? "done" : "error" });
     if (err.kind === "aborted") return await finish(true);
     step({ kind: "fallback", label: `${err.kind === "upstream" ? "AI service outage" : `AI service ${err.kind.replace("_", " ")}`} — graceful fallback`, status: "error", detail: err.message });
@@ -273,7 +274,7 @@ export async function runChatTurn({ session, userText, chaos = {}, emit, signal 
     }
     const ticket = await autoEscalate(`AI service unavailable (${err.kind}) while handling: "${userText.slice(0, 200)}"`, "high");
     await sayAll(
-      `${answer ? "\n\n" : ""}I'm sorry — our AI service is having trouble right now (${err.kind === "rate_limit" ? "high demand" : "a temporary outage"}), so I can't complete this safely. ${
+      `${answer ? "\n\n" : ""}I'm sorry — ${err.kind === "internal" ? "something went wrong on our side" : `our AI service is having trouble right now (${err.kind === "rate_limit" ? "high demand" : "a temporary outage"})`}, so I can't complete this safely. ${
         ticket ? `I've passed your request to a human specialist (ticket **${ticket}**), so you won't need to repeat yourself. ` : ""
       }You can also try again in a moment.`,
     );

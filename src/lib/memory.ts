@@ -64,6 +64,11 @@ export function describeState(s: SessionState): string {
   parts.push(s.tier ? `Plan tier: ${s.tier}.` : "Plan tier: unknown (call get_subscription).");
   parts.push(s.contractStatus ? `Contract status: ${s.contractStatus}.` : "Contract: unknown (call get_contract_status).");
   if (s.actions.length) parts.push(`Actions already executed this session: ${s.actions.map((a) => `${a.action} (${a.id})`).join(", ")}.`);
+  // Tool calls aren't kept in chat history, so without this the model can't tell a preview was already shown
+  // and answers the client's "yes" with a second preview instead of executing.
+  const p = s.pendingPreview;
+  if (p && Date.now() - p.ts < 30 * 60_000)
+    parts.push(`Preview ALREADY shown and awaiting the client's answer: ${p.action}. If the client now agrees, call execute_action with action=${p.action} and confirmed_by_user=true; do not preview it again.`);
   if (s.escalations.length) parts.push(`Open escalations: ${s.escalations.map((e) => e.ticketId).join(", ")}.`);
   return parts.join(" ");
 }

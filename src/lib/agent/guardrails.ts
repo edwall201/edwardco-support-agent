@@ -42,6 +42,7 @@ export async function classifyInput(text: string, history: StoredMessage[], trac
   try {
     const r = await complete({
       label: "input-guard",
+      temperature: 0,
       spanKind: "guard",
       tracer,
       signal,
@@ -81,6 +82,7 @@ export async function verifyGrounding(
   try {
     const r = await complete({
       label: "grounding-verifier",
+      temperature: 0,
       spanKind: "verify",
       tracer,
       signal,

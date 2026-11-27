@@ -23,6 +23,7 @@ export interface Client {
     hourlyRate: number;
     prepaidHours?: { purchased: number; used: number; purchasedOn: string; expiresOn: string };
     monthlyHours?: number;
+    monthlyHoursUsed?: number; // logged so far in the current billing period
     monthlyFee: number;
     renewalDate: string | null;
     refundsLast12mo: number;
@@ -139,6 +140,7 @@ export const CLIENTS: Client[] = [
       lastInvoiceAmount: 3400,
       hourlyRate: 160,
       monthlyHours: 20,
+      monthlyHoursUsed: 20,
       monthlyFee: 3400,
       renewalDate: null,
       refundsLast12mo: 0,
@@ -161,6 +163,7 @@ export const CLIENTS: Client[] = [
       lastInvoiceAmount: 3400,
       hourlyRate: 160,
       monthlyHours: 20,
+      monthlyHoursUsed: 12.5,
       monthlyFee: 3400,
       renewalDate: daysAhead(6),
       refundsLast12mo: 0,
@@ -172,7 +175,7 @@ export const CLIENTS: Client[] = [
     id: "cli_leo0007",
     name: "Leo Wei",
     company: "Wei Ventures",
-    email: "leowei@gmail.com",
+    email: "leo@weiventures.example",
     pin: "1234",
     engagement: {
       tier: "retainer",
@@ -183,6 +186,7 @@ export const CLIENTS: Client[] = [
       lastInvoiceAmount: 6400,
       hourlyRate: 160,
       monthlyHours: 40,
+      monthlyHoursUsed: 14,
       monthlyFee: 6400,
       renewalDate: daysAhead(21),
       refundsLast12mo: 0,

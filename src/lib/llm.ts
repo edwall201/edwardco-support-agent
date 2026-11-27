@@ -13,7 +13,7 @@ export function openai() {
   return client;
 }
 
-export type LlmErrorKind = "timeout" | "rate_limit" | "upstream" | "config" | "aborted" | "bad_request";
+export type LlmErrorKind = "timeout" | "rate_limit" | "upstream" | "config" | "aborted" | "bad_request" | "internal";
 
 export class LlmError extends Error {
   constructor(
@@ -42,6 +42,9 @@ function classify(err: unknown, signal?: AbortSignal, timedOut?: boolean): LlmEr
   }
   if (err instanceof Error && /timeout|ETIMEDOUT|ECONNRESET|fetch failed/i.test(err.message))
     return new LlmError(err.message, "timeout", true);
+  // A bug in our own code is not an upstream outage: retrying or switching models won't fix it.
+  if (err instanceof TypeError || err instanceof ReferenceError || err instanceof RangeError || err instanceof SyntaxError)
+    return new LlmError(err.message, "internal", false);
   return new LlmError(err instanceof Error ? err.message : String(err), "upstream", true);
 }
 
@@ -87,6 +90,7 @@ interface CompletionOpts {
   models?: string[]; // ordered: primary, fallback…
   json?: boolean;
   maxTokens?: number;
+  temperature?: number;
   onToken?: (delta: string) => void;
   onRetry?: (info: { attempt: number; model: string; error: LlmError; nextModel: string; delayMs: number }) => void;
   tracer: Tracer;
@@ -145,6 +149,7 @@ export async function complete(o: CompletionOpts): Promise<CompletionResult> {
             parallel_tool_calls: o.tools?.length ? false : undefined, // sequential => deterministic gating
             response_format: o.json ? { type: "json_object" } : undefined,
             max_completion_tokens: o.maxTokens ?? 900,
+            temperature: o.temperature,
             stream: true,
             stream_options: { include_usage: true },
           },

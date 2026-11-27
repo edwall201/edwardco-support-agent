@@ -6,8 +6,20 @@ export const maxDuration = 60;
 
 const validId = (s: unknown): s is string => typeof s === "string" && /^[\w-]{8,64}$/.test(s);
 
+// Fault injection comes from the client: accept only known values, so a malformed body can't crash the turn.
+function parseChaos(raw: unknown): Chaos {
+  if (!raw || typeof raw !== "object") return {};
+  const c = raw as Record<string, unknown>;
+  const pick = <T extends string>(v: unknown, allowed: readonly T[]) => (allowed.includes(v as T) ? (v as T) : undefined);
+  return {
+    llm: pick(c.llm, ["none", "timeout", "rate_limit", "outage"] as const),
+    tool: pick(c.tool, ["none", "transient", "hard"] as const),
+    toolName: typeof c.toolName === "string" ? c.toolName.slice(0, 64) : undefined,
+  };
+}
+
 export async function POST(req: Request) {
-  let body: { sessionId?: string; message?: string; chaos?: Chaos };
+  let body: { sessionId?: string; message?: string; chaos?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -34,7 +46,7 @@ export async function POST(req: Request) {
       // keep proxies from closing an idle stream during slow tool calls
       const ping = setInterval(() => !closed && controller.enqueue(enc.encode(": ping\n\n")), 10_000);
       try {
-        await runChatTurn({ session, userText: message, chaos: body.chaos, emit, signal: req.signal });
+        await runChatTurn({ session, userText: message, chaos: parseChaos(body.chaos), emit, signal: req.signal });
       } catch (e) {
         emit({ type: "error", message: (e as Error).message, kind: "internal", retryable: true });
         emit({ type: "done" });
