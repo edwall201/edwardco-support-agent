@@ -1,0 +1,597 @@
+@import "tailwindcss";
+
+/* Edward.co client support — one design system:
+   90–95% neutral interface, one warm near-black ink, one accent (brand blue),
+   soft radius family 8/12/20, one button pair, one card recipe, 13px minimum text, sentence case. */
+
+:root {
+  --bg: #f6f5f2;
+  --surface: #ffffff;
+  --surface-2: #faf9f6;
+  --ink: #1b1a17;
+  --ink-2: #3d3a34;
+  --muted: #6b675e;
+  --line: color-mix(in srgb, var(--ink) 13%, transparent);
+  --line-strong: color-mix(in srgb, var(--ink) 26%, transparent);
+  --chip: color-mix(in srgb, var(--ink) 5%, var(--surface));
+
+  --brand: #2563eb;
+  --accent: #2563eb;
+  --accent-ink: #1d4ed8;
+  --accent-soft: #eaf0fe;
+  --on-accent: #ffffff;
+
+  --ok: #2f7d4f;
+  --ok-ink: #22633d;
+  --ok-soft: #eaf4ed;
+  --warn: #b7791f;
+  --warn-ink: #8a5a12;
+  --warn-soft: #fbf3e4;
+  --danger: #c2402f;
+  --danger-ink: #9c2f22;
+  --danger-soft: #fbece9;
+
+  /* trace span kinds (no violet) */
+  --k-guard: #8a867d;
+  --k-llm: #2563eb;
+  --k-tool: #0e7c86;
+  --k-rag: #3f7d3a;
+  --k-verify: #b5476b;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 20px;
+  --r-btn: 8px;
+  --btn-h: 44px;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --m-in: 150ms;
+  --m-out: 120ms;
+  --m-press: 90ms;
+
+  --font-display: var(--font-instrument), Georgia, serif;
+  --font-body: var(--font-plex), system-ui, sans-serif;
+  --font-code: var(--font-plex-mono), ui-monospace, monospace;
+  --font-reading: var(--font-source-serif), Georgia, serif;
+  --font-brand: var(--font-instrument), Georgia, serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121110;
+    --surface: #1a1917;
+    --surface-2: #1f1e1b;
+    --ink: #f1efe9;
+    --ink-2: #d6d2c9;
+    --muted: #a29d93;
+    --brand: #4f86f7;
+    --accent: #6b9bff;
+    --accent-ink: #9dbcff;
+    --accent-soft: #1b2a44;
+    --on-accent: #0f1420;
+    --ok: #5fb381;
+    --ok-ink: #8fd0a8;
+    --ok-soft: #15291d;
+    --warn: #d9a046;
+    --warn-ink: #e8bd78;
+    --warn-soft: #2d2311;
+    --danger: #e0705f;
+    --danger-ink: #f0a093;
+    --danger-soft: #2f1713;
+    --k-llm: #6f9bf0;
+    --k-tool: #3bb3bd;
+    --k-rag: #7cb874;
+    --k-verify: #e07f9f;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-code);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Focus: 2px ring in the action colour, 2px off, never animated ── */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Text fields show focus through their container (.composer / .field), not a second ring */
+textarea:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+
+/* ── Buttons: one pair. Hover steps 1px up and 14% toward the ink; press sinks 1px, scales .985 ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--btn-h);
+  padding: 0 20px;
+  border-radius: var(--r-btn);
+  border: 1px solid transparent;
+  font: 500 15px/1 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform var(--m-out) var(--ease),
+    background-color var(--m-out) var(--ease),
+    border-color var(--m-out) var(--ease),
+    color var(--m-out) var(--ease);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn--primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.btn--secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.btn--icon {
+  width: var(--btn-h);
+  padding: 0;
+}
+.btn--danger {
+  background: var(--danger);
+  color: #fff;
+}
+.btn.is-on {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 6%, var(--surface));
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:not(:disabled):hover {
+    transform: translateY(-1px);
+    transition-duration: var(--m-in);
+  }
+  .btn--primary:not(:disabled):hover {
+    background: color-mix(in srgb, var(--accent) 86%, var(--ink));
+  }
+  .btn--danger:not(:disabled):hover {
+    background: color-mix(in srgb, var(--danger) 86%, var(--ink));
+  }
+  .btn--secondary:not(:disabled):hover {
+    background: color-mix(in srgb, var(--ink) 5%, var(--surface));
+    border-color: var(--ink);
+  }
+}
+.btn:not(:disabled):active {
+  transform: translateY(1px) scale(0.985);
+  transition-duration: var(--m-press);
+}
+
+/* ── Linked card: lifts 2px, border darkens a step ── */
+.card-link {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  transition:
+    transform var(--m-out) var(--ease),
+    border-color var(--m-out) var(--ease),
+    box-shadow var(--m-out) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card-link:hover {
+    transform: translateY(-2px);
+    border-color: var(--line-strong);
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 8%, transparent);
+    transition-duration: 180ms;
+  }
+}
+.card-link:active {
+  transform: translateY(0);
+}
+
+/* ── Text link: faint hairline at rest, ink line draws left to right ── */
+.link {
+  color: var(--ink);
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat,
+    linear-gradient(var(--line-strong), var(--line-strong)) 0 100% / 100% 1px no-repeat;
+  transition: background-size var(--m-out) var(--ease);
+  padding-bottom: 1px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    background-size: 100% 1px, 100% 1px;
+    transition-duration: var(--m-in);
+  }
+}
+
+/* ── Fields ── */
+.field {
+  transition:
+    border-color 140ms var(--ease),
+    box-shadow 140ms var(--ease);
+}
+.field:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+/* ── Tabs: one ink pill slides by transform ── */
+.seg {
+  position: relative;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--r-btn) + 3px);
+  background: var(--surface);
+}
+.seg__ind {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 2);
+  border-radius: var(--r-btn);
+  background: var(--ink);
+  transition: transform 240ms var(--ease);
+}
+.seg[data-active="1"] .seg__ind {
+  transform: translateX(100%);
+}
+.seg button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 18px;
+  font: 500 15px/1 var(--font-body);
+  color: var(--ink-2);
+  border-radius: var(--r-btn);
+  transition: color var(--m-in) var(--ease);
+}
+.seg button[aria-selected="true"] {
+  color: var(--bg);
+}
+
+/* ── Life signs ── */
+.spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  border-top-color: var(--accent);
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.live-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  animation: live-ring 2.4s var(--ease) infinite;
+}
+@keyframes live-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  70%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--accent);
+  animation: caret 1s steps(1) infinite;
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ── Entrance: the h1 rises line by line once, then what follows fades up 12px ── */
+.enter-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+/* Words are only held back while the entrance can actually run (motion allowed);
+   with reduced motion, or if animations never start, everything stands as written. */
+.enter-line > span {
+  display: inline-block;
+}
+.enter-after {
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .enter-line > span {
+    animation: rise 700ms var(--ease-enter) backwards;
+    animation-delay: calc(var(--i, 0) * 80ms);
+  }
+  .enter-after {
+    animation: fade-up 520ms var(--ease-enter) backwards;
+    animation-delay: calc(400ms + var(--i, 0) * 60ms);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* The page's own entrance waits for the intro to hand over */
+html[data-intro="play"] main .enter-line > span,
+html[data-intro="play"] main .enter-after,
+html[data-intro="play"] main .enter-dock {
+  animation-play-state: paused;
+}
+.enter-dock {
+  animation: fade-up 520ms var(--ease-enter) backwards;
+  animation-delay: 520ms;
+}
+
+/* ── Intro: "Welcome to Edward.co", then the name flies onto the header logo ── */
+.intro {
+  display: none;
+}
+html[data-intro="play"] .intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+html[data-intro="play"] #brand-logo {
+  opacity: 0;
+}
+.intro__bg {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  transition: opacity 650ms var(--ease) 300ms;
+}
+.intro__logo {
+  position: relative;
+  font-size: clamp(56px, 9vw, 120px);
+}
+.intro.is-leaving .intro__bg {
+  opacity: 0;
+}
+
+/* ── Logo (three bars + wordmark); every size in em so intro and header scale 1:1 ── */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  font-family: var(--font-brand);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.logo__mark {
+  flex: none;
+  width: 0.86em;
+  height: 0.72em;
+  overflow: visible;
+}
+.logo__bar {
+  fill: var(--brand);
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+.logo__word {
+  display: inline-block;
+}
+.logo--animated .logo__bar {
+  animation: bar-draw 560ms var(--ease-enter) backwards;
+  animation-delay: calc(150ms + var(--b) * 90ms);
+}
+.logo--animated .logo__word {
+  animation: fade-up 640ms var(--ease-enter) backwards;
+  animation-delay: 420ms;
+}
+@keyframes bar-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+.intro.is-leaving {
+  pointer-events: none;
+}
+
+/* ── Observability drawer: slides in from the right ── */
+.drawer-shell {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 40;
+  width: min(460px, 100vw);
+  pointer-events: none;
+}
+.drawer-shell .drawer {
+  height: 100%;
+  pointer-events: auto;
+  transform: translateX(100%);
+  visibility: hidden;
+  transition:
+    transform 280ms var(--ease),
+    visibility 0s linear 280ms;
+}
+.drawer-shell[data-open="true"] .drawer {
+  transform: none;
+  visibility: visible;
+  transition:
+    transform 420ms var(--ease-enter),
+    visibility 0s;
+}
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: color-mix(in srgb, var(--ink) 28%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms var(--ease);
+}
+.drawer-backdrop[data-open="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (min-width: 1024px) {
+  .drawer-backdrop {
+    display: none;
+  }
+  .drawer-shell {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    flex-shrink: 0;
+    width: 0;
+    overflow: hidden;
+    pointer-events: auto;
+    transition: width 280ms var(--ease);
+  }
+  .drawer-shell[data-open="true"],
+  .drawer-shell[data-open="auto"] {
+    width: 440px;
+    transition: width 420ms var(--ease-enter);
+  }
+  .drawer-shell .drawer {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 440px;
+  }
+  .drawer-shell[data-open="auto"] .drawer {
+    transform: none;
+    visibility: visible;
+  }
+}
+
+/* ── Conversation layout: plain assistant prose, soft user bubble, floating composer ── */
+.prose-answer {
+  font-family: var(--font-reading);
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+.prose-answer strong {
+  font-weight: 600;
+}
+.composer {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--ink) 4%, transparent),
+    0 8px 28px color-mix(in srgb, var(--ink) 7%, transparent);
+  transition:
+    border-color 140ms var(--ease),
+    box-shadow 140ms var(--ease);
+}
+.composer:focus-within {
+  border-color: var(--line-strong);
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--ink) 5%, transparent),
+    0 10px 32px color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.msg-actions {
+  opacity: 0;
+  transition: opacity var(--m-out) var(--ease);
+}
+.msg:hover .msg-actions,
+.msg:focus-within .msg-actions,
+.msg-actions:has(:focus-visible) {
+  opacity: 1;
+  transition-duration: var(--m-in);
+}
+@media (hover: none) {
+  .msg-actions {
+    opacity: 1;
+  }
+}
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 8px;
+  border-radius: var(--r-sm);
+  font-size: 13px;
+  color: var(--muted);
+  transition:
+    background-color var(--m-out) var(--ease),
+    color var(--m-out) var(--ease);
+}
+.icon-btn:hover {
+  background: var(--chip);
+  color: var(--ink);
+  transition-duration: var(--m-in);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-property: opacity, color, background-color, border-color !important;
+  }
+  .btn:hover,
+  .btn:active,
+  .card-link:hover {
+    transform: none !important;
+  }
+}
