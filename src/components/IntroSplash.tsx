@@ -4,13 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { Logo } from "./Logo";
 
 /**
- * Once-a-visit intro: the Edward.co logo, full screen. The three bars draw in,
+ * Page-load intro: the Edward.co logo, full screen. The three bars draw in,
  * the wordmark rises, it holds, then it slides off to the left while the
  * backdrop fades and the header logo slides in from the right.
  *
  * Whether it plays is decided before first paint by the inline script in
- * layout.tsx (<html data-intro="play|skip">): without script, after the first
- * visit, or under reduced motion it never shows. Click or any key skips it.
+ * layout.tsx (<html data-intro="play|skip">): without script or under reduced
+ * motion it never shows. Click or any key skips it.
  * Add ?intro to the URL to replay it.
  */
 export function IntroSplash() {
@@ -20,9 +20,6 @@ export function IntroSplash() {
   useEffect(() => {
     const html = document.documentElement;
     if (html.dataset.intro !== "play") return;
-    try {
-      sessionStorage.setItem("edwardco.intro", "1");
-    } catch {}
 
     const timers: number[] = [];
     let finished = false;

@@ -22,9 +22,9 @@ export const viewport: Viewport = {
   ],
 };
 
-// Decide before first paint whether the intro plays (once a visit, never under
+// Decide before first paint whether the intro plays (every page load, never under
 // reduced motion; ?intro forces it). Without script nothing is hidden.
-const introScript = `try{var r=document.documentElement,q=location.search.indexOf('intro')>-1,m=matchMedia('(prefers-reduced-motion: reduce)').matches,s=sessionStorage.getItem('edwardco.intro');r.dataset.intro=(q||(!m&&!s))?'play':'skip'}catch(e){}`;
+const introScript = `try{var r=document.documentElement,q=location.search.indexOf('intro')>-1,m=matchMedia('(prefers-reduced-motion: reduce)').matches;r.dataset.intro=(q||!m)?'play':'skip'}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
