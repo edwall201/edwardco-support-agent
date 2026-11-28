@@ -233,7 +233,7 @@ export function DevTools({
               <ChevronIcon width={16} height={16} className={`text-[var(--muted)] transition-transform duration-150 ${faultsOpen ? "rotate-90" : ""}`} />
             </button>
             {faultsOpen && (
-              <div id="devtools-faults" className="mx-1.5 mb-1.5 rounded-[var(--r-sm)] border border-[var(--line)] bg-[var(--surface-2)] p-3">
+              <div id="devtools-faults" className="mx-1.5 mb-2 mt-3 rounded-[var(--r-sm)] border border-[var(--line)] bg-[var(--surface-2)] p-3">
                 <FaultPanel chaos={chaos} setChaos={setChaos} />
               </div>
             )}
