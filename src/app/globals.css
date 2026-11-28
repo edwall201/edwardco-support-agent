@@ -543,6 +543,123 @@ html[data-intro="play"] #brand-logo {
   }
 }
 
+/* ── Developer tools: a round floating button (drag to move, snaps to the nearer side) and its menu ── */
+.devfab {
+  position: fixed;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow:
+    0 8px 24px -8px color-mix(in srgb, var(--ink) 55%, transparent),
+    0 1px 2px color-mix(in srgb, var(--ink) 25%, transparent);
+  opacity: 0.88;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    left 300ms var(--ease-enter),
+    top 300ms var(--ease-enter),
+    opacity var(--m-in) var(--ease),
+    transform var(--m-in) var(--ease);
+}
+.devfab:hover,
+.devfab[aria-expanded="true"],
+.devfab.is-dragging {
+  opacity: 1;
+}
+.devfab.is-dragging {
+  cursor: grabbing;
+  transform: scale(1.06);
+  transition: transform var(--m-in) var(--ease);
+}
+.devfab:not(.is-dragging):active {
+  transform: scale(0.94);
+  transition-duration: var(--m-press);
+}
+.devfab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.devfab__dot {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--warn);
+  border: 2px solid var(--bg);
+}
+.devmenu {
+  position: fixed;
+  z-index: 50;
+  width: min(340px, calc(100vw - 24px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: 0 18px 44px -14px color-mix(in srgb, var(--ink) 40%, transparent);
+  animation: devmenu-in 180ms var(--ease-enter);
+}
+@keyframes devmenu-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+.devmenu__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--m-out) var(--ease);
+}
+.devmenu__row:hover,
+.devmenu__row[aria-pressed="true"],
+.devmenu__row[aria-expanded="true"] {
+  background: var(--chip);
+}
+.devmenu__row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.devmenu__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-sm);
+  background: var(--chip);
+  color: var(--ink-2);
+}
+.devmenu__icon.is-warn {
+  background: var(--warn-soft);
+  color: var(--warn-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .devfab,
+  .devfab.is-dragging,
+  .devmenu {
+    transition: none;
+    animation: none;
+  }
+}
+
 /* ── Conversation layout: plain assistant prose, soft user bubble, floating composer ── */
 .prose-answer {
   font-family: var(--font-reading);

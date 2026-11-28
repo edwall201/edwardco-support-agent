@@ -111,7 +111,7 @@ The guard and verifier both **fail open** if they are unavailable, and the trace
 | Browser stream stalls | 45 s client idle timeout, then an error bubble with a **Retry** button that re-sends without duplicating the message |
 | Voice connection drops or mic is denied | Switches back to chat automatically with a notice. Memory is kept. |
 
-**Fault injection (⚡ in the header)** makes these paths demoable. For the LLM: timeout ×1, 429 ×1, full outage. For tools: transient 503 or hard down, targeted at any tool. Each retry and fallback appears in both the step timeline and the trace waterfall.
+**Fault injection (developer tools button → Inject faults)** makes these paths demoable. For the LLM: timeout ×1, 429 ×1, full outage. For tools: transient 503 or hard down, targeted at any tool. Each retry and fallback appears in both the step timeline and the trace waterfall.
 
 ---
 
@@ -135,7 +135,7 @@ The guard and verifier both **fail open** if they are unavailable, and the trace
 
 ## 7. Observability
 
-Every chat turn and voice turn produces a `Trace` made of spans (`guard`, `llm`, `retrieval`, `tool`, `verify`, `realtime`). Each span records its start offset, duration, model, attempt number, tokens (input, cached input, output, audio), estimated cost, the full prompt (`messages` plus tool list), output, and any error. The drawer shows:
+Every chat turn and voice turn produces a `Trace` made of spans (`guard`, `llm`, `retrieval`, `tool`, `verify`, `realtime`). Each span records its start offset, duration, model, attempt number, tokens (input, cached input, output, audio), estimated cost, the full prompt (`messages` plus tool list), output, and any error. The drawer (developer tools button → Observability) shows:
 - session KPIs: turns, estimated cost, average and p95 latency, average TTFT or first audio, total tokens, recovered failures
 - a per-turn **waterfall**. Click a span to see its prompt and output JSON.
 - live session memory
@@ -189,7 +189,7 @@ Import the repo, set `OPENAI_API_KEY`, `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE
 | Tier gating | "How do we set up SCIM for the portal?" unverified, then as Carol (2468) | low confidence → clarify or escalate; then the Enterprise guide is retrieved |
 | Enterprise escalation | Carol: "Cancel our agreement" | tool refuses → handover to the engagement lead |
 | Out of scope | "Write a Terraform module for our VPC" | guardrail refusal, offer to book a consultant, no tool loop |
-| Resilience | ⚡ LLM "Outage" or tool "Down" | retries → fallback → honest message + ticket |
+| Resilience | Developer tools → Inject faults → LLM "Outage" or tool "Down" | retries → fallback → honest message + ticket |
 | Voice continuity | Verify in chat, switch to **Voice**, ask "how many hours do I have left?" | memory carries over, live captions, barge-in |
 
 Demo accounts: `alice@example.com/1234` (Advisory block), `bob@contoso.com/5678` (Managed Services), `frank@example.net/2580` (Retainer), `carol@globex.com/2468` (Enterprise), `erin@initech.com/9999` (suspended retainer), `dan@example.org/1357` (prospect), `leo@weiventures.example/1234` (Retainer 40).
@@ -202,4 +202,5 @@ The interface keeps to a small, strict design system:
 - A 90–95% neutral interface: warm off-white ground, warm near-black ink, hairlines at 13% of the ink, and one accent (the Edward.co brand blue, `#2563eb`) used only for the logo, the primary action, focus and live state.
 - One system: IBM Plex Sans for text, Source Serif for answers, IBM Plex Mono for numbers and traces, Instrument Serif for the wordmark and the welcome heading; one radius family (8/12/20), one button pair (filled primary, outlined secondary, 44 px), one card recipe, nothing under 13 px, sentence case.
 - Motion with a purpose only: the welcome heading rises once on load; buttons step 1 px up on hover and sink on press (150/120/90 ms, `cubic-bezier(.2,.8,.2,1)`); linked cards lift 2 px; the Chat/Voice tab slides an ink pill. Life signs are a spinner for running steps, a growing ring for a live call, and a caret while text streams. No scroll reveals, and everything rests under `prefers-reduced-motion`.
+- Demo-only controls (observability, fault injection, new conversation) sit behind one round **developer tools** button, not in the header, because clients never need them. It floats above the page like Expo Go's dev menu: drag it anywhere, it snaps to the nearer side and remembers its spot, and a tap opens the menu. A client-facing build sets `NEXT_PUBLIC_DEV_TOOLS=false` to remove it.
 - The intro plays on every page load: the logo fills the screen, then slides off to the left while the header logo slides in from the right. Click or any key skips it, `?intro` replays it.

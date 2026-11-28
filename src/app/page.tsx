@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChaosMenu } from "@/components/ChaosMenu";
-import { ActivityIcon, ArrowUpIcon, ChatIcon, MicIcon, RefreshIcon, StopIcon } from "@/components/icons";
+import { DevTools } from "@/components/DevTools";
+import { ArrowUpIcon, ChatIcon, MicIcon, StopIcon } from "@/components/icons";
 import { IntroSplash } from "@/components/IntroSplash";
 import { Logo } from "@/components/Logo";
 import { MessageItem } from "@/components/MessageItem";
@@ -12,11 +12,15 @@ import { WelcomePanel } from "@/components/WelcomePanel";
 import { useRealtimeVoice } from "@/hooks/useRealtimeVoice";
 import { useSupportAgent } from "@/hooks/useSupportAgent";
 
+// Demo-only controls (observability, fault injection, reset) live in a floating developer
+// button. A client-facing release would set NEXT_PUBLIC_DEV_TOOLS=false to remove it.
+const SHOW_DEV_TOOLS = process.env.NEXT_PUBLIC_DEV_TOOLS !== "false";
+
 export default function Home() {
   const agent = useSupportAgent();
   const [mode, setMode] = useState<"chat" | "voice">("chat");
   const [notice, setNotice] = useState<string | null>(null);
-  // closed by default; opens with the Observability button (or a message's Trace link)
+  // closed by default; opens from the developer tools menu (or a message's Trace link)
   const [drawer, setDrawer] = useState<boolean | null>(false);
   const [openTrace, setOpenTrace] = useState<string | null>(null);
   const isDrawerVisible = () => (drawer === null ? window.matchMedia("(min-width: 1024px)").matches : drawer);
@@ -47,7 +51,7 @@ export default function Home() {
 
   // Esc closes the drawer
   useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === "Escape" && isDrawerVisible() && !document.querySelector("[aria-expanded='true'][aria-label='Fault injection']") && setDrawer(false);
+    const k = (e: KeyboardEvent) => e.key === "Escape" && isDrawerVisible() && !document.querySelector("[data-devtools-open]") && setDrawer(false);
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   });
@@ -152,34 +156,12 @@ export default function Home() {
 
           <div className="ml-auto flex items-center gap-2">
             {st.verifiedCustomerId && (
-              <span className="mr-2 hidden items-center gap-2 text-[14px] text-[var(--ink-2)] md:inline-flex" title={`Verified client ${st.verifiedCustomerId}`}>
+              <span className="hidden items-center gap-2 text-[14px] text-[var(--ink-2)] md:inline-flex" title={`Verified client ${st.verifiedCustomerId}`}>
                 <span className="size-2 rounded-full bg-[var(--ok)]" aria-hidden />
                 {st.customerName}
                 {st.tier && <span className="text-[var(--muted)]">· {st.tier}</span>}
               </span>
             )}
-            <ChaosMenu chaos={agent.chaos} setChaos={agent.setChaos} />
-            <button
-              onClick={() => {
-                voice.disconnect();
-                setMode("chat");
-                void agent.reset();
-              }}
-              aria-label="Start a new conversation"
-              title="New conversation"
-              className="btn btn--secondary btn--icon"
-            >
-              <RefreshIcon />
-            </button>
-            <button
-              onClick={() => setDrawer(!isDrawerVisible())}
-              aria-pressed={drawer === true}
-              aria-label="Observability"
-              className={`btn btn--secondary max-sm:!w-11 max-sm:!px-0 ${drawer === true ? "is-on" : drawer === null ? "lg:border-[var(--ink)] lg:bg-[color-mix(in_srgb,var(--ink)_6%,var(--surface))]" : ""}`}
-            >
-              <ActivityIcon width={16} height={16} /> <span className="hidden sm:inline">Observability</span>
-              {agent.traces.length > 0 && <span className="hidden font-[family-name:var(--font-code)] text-[13px] tabular-nums text-[var(--muted)] sm:inline">{agent.traces.length}</span>}
-            </button>
           </div>
         </header>
 
@@ -204,6 +186,21 @@ export default function Home() {
           </div>
         )}
       </div>
+
+      {SHOW_DEV_TOOLS && (
+        <DevTools
+          chaos={agent.chaos}
+          setChaos={agent.setChaos}
+          drawerOpen={drawer === true}
+          onToggleDrawer={() => setDrawer(!isDrawerVisible())}
+          traceCount={agent.traces.length}
+          onNewConversation={() => {
+            voice.disconnect();
+            setMode("chat");
+            void agent.reset();
+          }}
+        />
+      )}
 
       <ObservabilityDrawer open={drawer} onClose={() => setDrawer(false)} traces={agent.traces} openId={openTrace} setOpenId={setOpenTrace} state={agent.state} />
     </div>
