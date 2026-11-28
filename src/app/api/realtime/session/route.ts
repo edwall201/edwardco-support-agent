@@ -28,7 +28,7 @@ export async function POST(req: Request) {
           noise_reduction: { type: "near_field" },
           transcription: { model: config.transcriptionModel, language: "en" },
           // semantic VAD: waits for the user to finish their thought; interrupt_response
-          // lets the user barge in while Nova is speaking (server truncates the audio).
+          // lets the user barge in while Eddie is speaking (server truncates the audio).
           turn_detection: { type: "semantic_vad", eagerness: "auto", create_response: true, interrupt_response: true },
         },
         output: { voice: config.realtimeVoice },

@@ -33,7 +33,7 @@ interface OutputItem {
 /**
  * OpenAI Realtime over WebRTC.
  * - Barge-in: semantic VAD with interrupt_response=true; on speech_started while
- *   Nova is talking we mark the reply "interrupted" and the server truncates audio.
+ *   Eddie is talking we mark the reply "interrupted" and the server truncates audio.
  *   A manual Interrupt button sends response.cancel + output_audio_buffer.clear.
  * - Tool calls are executed server-side (/api/tools) against the same session state as chat.
  * - Transcripts are persisted to session memory so chat continues the conversation.
@@ -181,7 +181,7 @@ export function useRealtimeVoice(agent: SupportAgent, onFallbackToChat: (reason:
 
       case "input_audio_buffer.speech_started": {
         const itemId = String(ev.item_id);
-        // barge-in: user started talking while Nova was speaking / generating
+        // barge-in: user started talking while Eddie was speaking / generating
         if (speaking.current || currentResponse.current) {
           const rid = currentResponse.current;
           if (rid) interruptedResponses.current.add(rid);

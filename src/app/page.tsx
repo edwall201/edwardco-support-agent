@@ -101,7 +101,7 @@ export default function Home() {
         ) : (
           <>
             <label htmlFor="composer" className="sr-only">
-              Message to Nova
+              Message to Eddie
             </label>
             <textarea
               id="composer"
@@ -115,7 +115,7 @@ export default function Home() {
                 }
               }}
               rows={1}
-              placeholder={empty ? "How can we help with your engagement today?" : "Reply to Nova"}
+              placeholder={empty ? "How can we help with your engagement today?" : "Reply to Eddie"}
               className="block max-h-[200px] min-h-[56px] w-full resize-none bg-transparent px-4 pb-1 pt-4 text-[16px] leading-relaxed text-[var(--ink)] outline-none placeholder:text-[var(--muted)]"
             />
           </>
@@ -181,7 +181,7 @@ export default function Home() {
           <div className="shrink-0 bg-[var(--bg)] px-4 pb-[max(12px,env(safe-area-inset-bottom))] sm:px-6">
             <div className="mx-auto max-w-[720px]">
               {composer}
-              <p className="mt-2 text-center text-[13px] text-[var(--muted)]">Nova can make mistakes. Account changes always ask you to confirm first.</p>
+              <p className="mt-2 text-center text-[13px] text-[var(--muted)]">Eddie can make mistakes. Account changes always ask you to confirm first.</p>
             </div>
           </div>
         )}

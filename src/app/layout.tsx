@@ -9,7 +9,7 @@ const instrument = Instrument_Serif({ variable: "--font-instrument", subsets: ["
 
 export const metadata: Metadata = {
   title: "Edward.co client support: engagements, invoices and contracts",
-  description: "Chat or talk to Nova about your Edward.co hours, invoices, contracts and SLA, with a hand-over to a consultant when needed.",
+  description: "Chat or talk to Eddie about your Edward.co hours, invoices, contracts and SLA, with a hand-over to a consultant when needed.",
 };
 
 export const viewport: Viewport = {

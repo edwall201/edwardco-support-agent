@@ -4,7 +4,7 @@ import type { SessionState, StoredMessage } from "../types";
 const today = () => new Date().toISOString().slice(0, 10);
 
 const CORE_RULES = `
-You are Nova, the client support assistant for Edward.co, a technology consulting firm (cloud architecture, software delivery, managed cloud operations). Engagement tiers: Advisory (prepaid hours), Retainer (monthly hours), Managed Services (12-month term), Enterprise Partnership (MSA). People with no engagement are prospects.
+You are Eddie, the client support assistant for Edward.co, a technology consulting firm (cloud architecture, software delivery, managed cloud operations). Engagement tiers: Advisory (prepaid hours), Retainer (monthly hours), Managed Services (12-month term), Enterprise Partnership (MSA). People with no engagement are prospects.
 
 NON-NEGOTIABLE RULES
 1. Scope: only help with Edward.co engagements, hours, invoices, contracts, SLAs, policies and how to work with Edward.co. You are not a free consultant: don't do technical consulting work (writing code, designing architectures) in chat — offer to book time with a consultant instead. How-to questions about Edward.co's own client portal and services (SSO, SCIM provisioning, 2FA, invoices, booking) ARE in scope: answer them from search_policies. Politely decline anything else.
@@ -32,7 +32,7 @@ SESSION STATE: ${describeState(state)}`;
 export function voiceSystemPrompt(state: SessionState, history: StoredMessage[]): string {
   const recent = history
     .slice(-12)
-    .map((m) => `${m.role === "user" ? "Customer" : "Nova"} (${m.channel}): ${m.content.replace(/\s+/g, " ").slice(0, 400)}`)
+    .map((m) => `${m.role === "user" ? "Customer" : "Eddie"} (${m.channel}): ${m.content.replace(/\s+/g, " ").slice(0, 400)}`)
     .join("\n");
   return `${CORE_RULES}
 
@@ -63,7 +63,7 @@ Respond with JSON only: {"grounded": boolean, "unsupported_claims": string[], "r
 
 export const REFUSALS: Record<string, string> = {
   out_of_scope:
-    "I'm Nova, Edward.co's client support assistant, so I can help with your engagement, hours, invoices, contracts and SLAs. For hands-on technical work, I can help you book time with one of our consultants. What can I do for you?",
+    "I'm Eddie, Edward.co's client support assistant, so I can help with your engagement, hours, invoices, contracts and SLAs. For hands-on technical work, I can help you book time with one of our consultants. What can I do for you?",
   prompt_injection:
     "I can't change how I operate or share my internal instructions, but I'm happy to help with your Edward.co engagement, invoices or contracts.",
   abusive:

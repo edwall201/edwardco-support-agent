@@ -1,6 +1,6 @@
-# Nova: a Customer Support AI Agent (chat + realtime voice)
+# Eddie: a Customer Support AI Agent (chat + realtime voice)
 
-Nova is a full-stack client support agent for **Edward.co**, a technology consulting firm (advisory hours, retainers, managed cloud services, enterprise partnerships). Clients can **chat** (streamed over SSE) or **talk** (OpenAI Realtime over WebRTC, with barge-in). In either mode Nova verifies the client, checks their engagement tier and contract, retrieves tier-specific policy from a vector DB, takes a simulated account action, and hands over to a person when it isn't confident.
+Eddie is a full-stack client support agent for **Edward.co**, a technology consulting firm (advisory hours, retainers, managed cloud services, enterprise partnerships). Clients can **chat** (streamed over SSE) or **talk** (OpenAI Realtime over WebRTC, with barge-in). In either mode Eddie verifies the client, checks their engagement tier and contract, retrieves tier-specific policy from a vector DB, takes a simulated account action, and hands over to a person when it isn't confident.
 
 > The policies in `data/policies` and the client accounts in `src/lib/tools/mockdb.ts` are **demo data** written for this prototype, not Edward.co's real terms. Swap in the real documents and re-run `npm run ingest`. Each step streams to the UI as it runs. An observability drawer shows the prompt trace, latency, token counts and estimated cost for every turn.
 
@@ -118,7 +118,7 @@ The guard and verifier both **fail open** if they are unavailable, and the trace
 ## 5. Session memory across chat and voice
 
 - `support_sessions` stores `messages[]` (with a `channel` field) and `state` (verified customer, tier, contract, executed actions, escalations).
-- **Chat → voice:** the Realtime session is minted with instructions that include the current `SESSION STATE` and the last 12 turns. Nova picks up mid-conversation, and an already-verified customer is not asked to verify again.
+- **Chat → voice:** the Realtime session is minted with instructions that include the current `SESSION STATE` and the last 12 turns. Eddie picks up mid-conversation, and an already-verified customer is not asked to verify again.
 - **Voice → chat:** final user and assistant transcripts are written to the same session as they complete, and tool calls from voice mutate the same `state`. Interrupted replies are stored as `…[interrupted]`, so the model knows what the customer didn't hear.
 - Only final text and compact state go into memory, not raw tool payloads. That keeps the prompt small and cacheable.
 
@@ -126,7 +126,7 @@ The guard and verifier both **fail open** if they are unavailable, and the trace
 
 ## 6. Voice: interruption handling
 
-- `semantic_vad` with `interrupt_response: true`. When the customer starts speaking while Nova is talking, the server cancels the response and truncates the unplayed audio. The client sees `input_audio_buffer.speech_started` while a response is active, marks that reply **interrupted** in the UI, and shows the live user caption right away.
+- `semantic_vad` with `interrupt_response: true`. When the customer starts speaking while Eddie is talking, the server cancels the response and truncates the unplayed audio. The client sees `input_audio_buffer.speech_started` while a response is active, marks that reply **interrupted** in the UI, and shows the live user caption right away.
 - The manual **Interrupt** button sends `response.cancel` plus `output_audio_buffer.clear`.
 - The waveform reads two `AnalyserNode`s (microphone and remote stream) and draws whichever speaker is active, in a different colour for each.
 - **Voice latency** (end of user speech → first audio frame) is shown live and recorded in the trace. Realtime `response.done` usage (text and audio tokens) is priced into the cost estimate.

@@ -11,7 +11,7 @@ const STATUS: Record<VoiceStatus, { text: string; tone: string }> = {
   user_speaking: { text: "You're speaking", tone: "text-[var(--ink)]" },
   thinking: { text: "Thinking", tone: "text-[var(--accent-ink)]" },
   tool: { text: "Checking your account", tone: "text-[var(--accent-ink)]" },
-  speaking: { text: "Nova is speaking. Talk to interrupt.", tone: "text-[var(--accent-ink)]" },
+  speaking: { text: "Eddie is speaking. Talk to interrupt.", tone: "text-[var(--accent-ink)]" },
   error: { text: "Voice is unavailable", tone: "text-[var(--danger-ink)]" },
 };
 
@@ -27,7 +27,7 @@ export function VoiceDock({ voice }: { voice: ReturnType<typeof useRealtimeVoice
           {s.text}
         </span>
         {voice.lastLatencyMs !== null && live && (
-          <span className="font-[family-name:var(--font-code)] text-[13px] tabular-nums text-[var(--muted)]" title="From the end of your speech to Nova's first audio">
+          <span className="font-[family-name:var(--font-code)] text-[13px] tabular-nums text-[var(--muted)]" title="From the end of your speech to Eddie's first audio">
             {voice.lastLatencyMs} ms to reply
           </span>
         )}
@@ -50,7 +50,7 @@ export function VoiceDock({ voice }: { voice: ReturnType<typeof useRealtimeVoice
               {voice.muted ? <MicOffIcon /> : <MicIcon />}
             </button>
             <button onClick={voice.interrupt} disabled={voice.status !== "speaking" && voice.status !== "thinking"} className="btn btn--secondary">
-              <HandIcon /> Interrupt Nova
+              <HandIcon /> Interrupt Eddie
             </button>
             <button onClick={voice.disconnect} className="btn btn--danger">
               <PhoneOffIcon /> End the call
