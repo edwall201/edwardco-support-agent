@@ -1,0 +1,13 @@
+# Files gcloud builds submit leaves out of the upload. Mirrors .dockerignore;
+# infra/ is excluded so local Terraform state (which holds secrets) never leaves the machine.
+.gcloudignore
+.git
+.gitignore
+.next
+.vercel
+node_modules
+infra
+.env*
+!.env.example
+*.tsbuildinfo
+npm-debug.log*

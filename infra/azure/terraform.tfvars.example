@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars (gitignored) and fill in.
+subscription_id           = "00000000-0000-0000-0000-000000000000"
+location                  = "eastus"
+image_tag                 = "v1"
+openai_api_key            = "sk-..."
+supabase_url              = "https://xxxxxxxx.supabase.co"
+supabase_service_role_key = ""
