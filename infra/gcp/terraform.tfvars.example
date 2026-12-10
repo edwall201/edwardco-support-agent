@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars (gitignored) and fill in.
+project_id                = "your-gcp-project-id"
+region                    = "us-east1"
+image_tag                 = "v1"
+openai_api_key            = "sk-..."
+supabase_url              = "https://xxxxxxxx.supabase.co"
+supabase_service_role_key = ""
